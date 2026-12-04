@@ -65,8 +65,8 @@ Two rules shape everything:
 | Repo | What | Visibility | Status (2026-12-04) |
 |---|---|---|---|
 | [xlerobot_rust](https://github.com/thingtank-in/xlerobot_rust) | The runtime: Cargo workspace, 13 crates, config, docs. | public | Stage 1 in progress: both buses, three cameras and the socket API run on the robot; policy loop and logging not yet |
-| [xlerobot_rl](https://github.com/thingtank-in/xlerobot_rl) | Training package: robot assets, actuator model, tasks, ONNX export. | public | scaffold, assets and contract writer |
-| [xlerobot_playground](https://github.com/thingtank-in/xlerobot_playground) | Task packages, experiments, hardware add-ons, the ping-pong plan. | public | scaffold |
+| [xlerobot_rl](https://github.com/thingtank-in/xlerobot_rl) | Training package: robot assets, actuator model, tasks, ONNX export. | public | assets, the XLeRobot MuJoCo scene, IK, contract writer |
+| [xlerobot_playground](https://github.com/thingtank-in/xlerobot_playground) | Task packages, experiments, hardware add-ons, the ping-pong plan. | public | juggle sim baseline (both arms, head camera aim, video) |
 | [xlerobot_architecture](https://github.com/thingtank-in/xlerobot_architecture) | This repo. | public | written |
 | [xlerobot_calibrate](https://github.com/thingtank-in/xlerobot_calibrate) | Check, manual and auto calibration of the arms, with a MuJoCo twin that writes the auto plans. | public | `check` and `show` verified on the robot; `auto` written and twin-checked, not yet run on the arms |
 | [xlerobot_teleops](https://github.com/thingtank-in/xlerobot_teleops) | Camera feeds and full control from a browser, served from the robot. | public | drives the robot; demo videos in its README |

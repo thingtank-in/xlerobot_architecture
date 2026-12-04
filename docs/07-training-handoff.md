@@ -3,8 +3,13 @@
 After reading this you can take a policy from `xlerobot_rl` to the runtime through ONNX, a contract and a gate, and
 run the runtime against the simulator instead of the robot.
 
-Status: 2026-12-04. The contract format exists on both sides (Python writer, Rust reader). The sim backend socket, the
-gate runner and the GPU environment port are Stage 1.
+Status: 2026-12-04. The contract format exists on both sides (Python writer, Rust reader). `xlerobot_rl` builds the
+whole XLeRobot in MuJoCo (both paddle arms, the pan/tilt head camera, a white ball per paddle) and
+`xlerobot_playground` runs a rule-based juggler on it: both arms bouncing for 20 s from the true ball state, the head
+keeping both balls in frame ([scoreboard](https://github.com/thingtank-in/xlerobot_playground/blob/main/experiments/pingpong/README.md)).
+Training stays on CPU MuJoCo 3.17, the recipe of zecice's balancer and
+[asimov-pingpong-balance](https://huggingface.co/cetiennec/asimov-pingpong-balance); the GPU port is the fallback.
+The sim backend socket and the gate runner are Stage 1.
 
 ## The loop
 
@@ -27,9 +32,9 @@ The reusable part is this loop, not the ping-pong demo. Each stage has a sim ste
 |---|---|---|
 | Servo measurements: step responses, backlash, delay, heat | Orin, then laptop analysis | `xlerobot_rust` (bench), `xlerobot_rl` (sysid) |
 | Actuator model and domain randomisation ranges | laptop | `xlerobot_rl/actuator` |
-| Scene assets (SO-101 MJCF, paddle, ball) | laptop | `xlerobot_rl/robot` |
+| Scene assets (SO-101 MJCF, paddle, ball, the whole-robot scene with the head camera) | laptop | `xlerobot_rl/robot` |
 | Task environment and reward | laptop | `xlerobot_rl/tasks`, `xlerobot_playground/tasks` |
-| Training | laptop GPU | `xlerobot_rl` with the `train` extra |
+| Training | laptop CPU (GPU frameworks if the sample count demands) | `xlerobot_rl` with the `train` extra |
 | Export to ONNX plus contract | laptop | `xlerobot_rl.export.write_contract` |
 | Run in the loop | Orin | `policy_runner` inside `xlerobot_runtime` |
 | Compare sim and robot | laptop | `sim_gate` on two MCAP files |
