@@ -3,8 +3,9 @@
 After reading this you can follow a joint reading from a bus thread to a policy and back, and write a client for the
 runtime's socket.
 
-Status: 2026-12-04. The crates compile and their types exist; the bus transport and the bench are real. The loop,
-the socket and the camera capture are Stage 1 work and are described here as they will be built.
+Status: 2026-12-04. The bus owners, the camera capture, the socket (`xlerobot_ipc`) and the runtime that wires them
+run on the robot: both buses at 197 Hz, three cameras at 30 fps, `robot.*` and `camera.*` served and used by
+`xlerobot_teleops`. The 30 Hz policy loop, MCAP logging and the sim backend are still to come.
 
 ## One process
 
@@ -44,7 +45,7 @@ with a short history. The loop reads caches, decides, and hands goals back. Clie
 | `xlerobot_robot` | The `Robot` trait: `observe()`, `command()`, `release()`, joint names. Both backends implement it. | no | 1 |
 | `xlerobot_bus` | One owner per port. rustypot transport, register map, LeRobot calibration mapping, `Safety` limits. | mostly | 1 |
 | `xlerobot_camera` | V4L2 capture, MJPG pass-through, buffer 2, by USB path, timestamped, one thread per camera. | yes | 1 |
-| `xlerobot_ipc` (planned) | Socket protocol types, framing, a client. Shared by the runtime and every client. | no | 1 |
+| `xlerobot_ipc` | Socket protocol types, framing, a blocking client and the server; `robotctl` example. Shared by the runtime and every client. | yes | 1 |
 | `ball_perception` | Detector and estimator, port of the Python balancer's. | no | 1 |
 | `ballistic_tracker` | Kalman filter with gravity: detections in, plane crossing out. | yes | 2 |
 | `xlerobot_kinematics` | URDF forward kinematics, camera and paddle poses, IK. | no | 2 |
@@ -107,7 +108,10 @@ thread, so a bad policy output or a wrong client frame cannot drive an arm into 
 | `min_voltage_v` | 10.5 | hold and report under this |
 | `max_comm_errors` | 5 | consecutive bus errors before the arm is held |
 
-Today: configuration and two pure checks. Stage 1 adds the per-tick application.
+Today: applied every bus tick by the owner thread: goals clamped to the calibrated range minus the margin and to
+`max_step_deg` from the present position; a temperature over the limit on three consecutive plausible readings of one
+motor, or `max_comm_errors` consecutive read failures, puts the bus in `fault` (torque off, goals ignored) until
+`robot.enable`. A single reading that jumps more than 10 C from the previous one is dropped as a corrupted reply.
 
 ## Configuration
 

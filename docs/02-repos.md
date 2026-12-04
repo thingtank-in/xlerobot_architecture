@@ -2,7 +2,7 @@
 
 After reading this you can pick the right repo for a change and know what each one must never contain.
 
-Status: 2026-12-04. Five repos exist, two are planned.
+Status: 2026-12-04. All seven repos exist.
 
 ## The map
 
@@ -27,8 +27,8 @@ version once released ([09 Release rules](09-release-rules.md)).
 | Repo | Purpose | Depends on | Must never contain |
 |---|---|---|---|
 | `xlerobot_rust` | The runtime workspace: `Robot` trait, bus, cameras, perception, tracker, kinematics, policy runner, gate, coordinator, sim backend, bench, the `xlerobot_runtime` binary. | rustypot, serialport, ort (later), v4l (later) | Board-specific paths or addresses beyond `config/xlerobot.toml` defaults; training code; anything only one robot needs. |
-| `xlerobot_calibrate` (planned) | `check`, `manual`, `auto`, `show` for the LeRobot calibration JSON. | `xlerobot_bus` | Its own serial code. If a register helper is missing it is added to `xlerobot_bus`. |
-| `xlerobot_teleops` (planned) | Web page and WebSocket server on the robot; a client of the runtime socket. | `xlerobot_ipc` (planned crate in xlerobot_rust), axum | Any serial or V4L2 code; a Node build step; a Python server. |
+| `xlerobot_calibrate` | `check`, `manual`, `auto`, `show` for the LeRobot calibration JSON. | `xlerobot_bus` | Its own serial code. If a register helper is missing it is added to `xlerobot_bus`. |
+| `xlerobot_teleops` | Web page and WebSocket server on the robot; a client of the runtime socket. | `xlerobot_ipc` (git dependency pinned by rev), axum, tokio | Any serial or V4L2 code; a Node build step; a Python server. |
 | `xlerobot_rl` | Robot and scene assets, actuator model, task registry, ONNX export with the contract, servo sysid. | mujoco, numpy, onnx; optional playground, mjlab, torch | Runtime code; anything that must run on the Orin. |
 | `xlerobot_playground` | Task packages (catch, juggle, pass), experiments with media, hardware add-ons, the ping-pong plan. | `xlerobot_rl` (git source, locked) | Robot assets (they live in xlerobot_rl). |
 | `xlerobot_architecture` | This documentation. | nothing | Code. |
@@ -64,7 +64,7 @@ relative path:
 ```
 ~/thingtank-in/
   xlerobot_rust/  xlerobot_rl/  xlerobot_playground/  xlerobot_architecture/
-  xlerobot_calibrate/  xlerobot_teleops/        (planned)
+  xlerobot_calibrate/  xlerobot_teleops/
   orin/                                          (private, laptop and Orin)
   .github/
 ```

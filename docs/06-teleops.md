@@ -4,8 +4,9 @@ After reading this you can explain how a browser on the LAN sees the three camer
 base, which process owns what on the Orin, what the wire protocol looks like at each hop, and why the old Python stack is
 not being carried over. You can also tell what exists today and in which order the pieces get built.
 
-Status: design, 2026-12-04. Nothing of this exists in Rust yet. The old stack (`xlerobot-ops` + `web_control`) still works
-on the laptop with the pre-flash backup and is the reference for the control surface, not for the code.
+Status: built and driven 2026-12-04. `xlerobot_teleops` runs on the Orin and drives both arms, the head and the base
+from a browser over WiFi (demo videos in its README). The old stack (`xlerobot-ops` + `web_control`) remains only as
+the reference for the control surface.
 
 Related: [03-runtime.md](03-runtime.md) (the runtime that owns the hardware), [05-cameras.md](05-cameras.md) (capture
 settings and USB paths), [04-bus-and-calibration.md](04-bus-and-calibration.md) (units and limits),
@@ -290,12 +291,12 @@ bridge anyway), and the 6 cm square trajectory (a test, not a control).
 
 | Piece | Repo | Status today | Order |
 |---|---|---|---|
-| V4L2 capture, MJPG pass-through, by USB path, timestamps | `xlerobot_rust/xlerobot_camera` | types only | 1 |
-| Bus threads, intent slots, Safety per tick, home | `xlerobot_rust/xlerobot_runtime` | loads config and exits | 1 |
-| Unix socket server, JSON-RPC, `robot.*`, `camera.*` | `xlerobot_rust/xlerobot_ipc` + runtime | does not exist | 1 |
-| Client library for the socket (used by teleops and later the CLI) | `xlerobot_rust/xlerobot_ipc` | does not exist | 1 |
-| axum server, embedded page, WebSocket relay, ownership, deadman | `xlerobot_teleops` | does not exist | 2 |
-| systemd units for both processes | `orin/` (private) | does not exist | 2 |
+| V4L2 capture, MJPG pass-through, by USB path, timestamps | `xlerobot_rust/xlerobot_camera` | done, 30 fps x 3 | 1 |
+| Bus threads, intent slots, Safety per tick, home | `xlerobot_rust/xlerobot_runtime` | done, 197 Hz per bus | 1 |
+| Unix socket server, JSON-RPC, `robot.*`, `camera.*` | `xlerobot_rust/xlerobot_ipc` + runtime | done | 1 |
+| Client library for the socket (used by teleops and the `robotctl` example) | `xlerobot_rust/xlerobot_ipc` | done | 1 |
+| axum server, embedded page, WebSocket relay, ownership, deadman | `xlerobot_teleops` | done; state before frames per tab, newest frame per camera | 2 |
+| systemd units for both processes | `orin/` (private) | written, not installed | 2 |
 | EE mode | `xlerobot_kinematics` + page | does not exist | 3 |
 | Gamepad daemon, CLI | new clients | does not exist | later |
 

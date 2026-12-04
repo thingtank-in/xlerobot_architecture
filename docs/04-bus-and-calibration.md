@@ -7,11 +7,12 @@ Status, 2026-12-04:
 
 | Piece | Today | Planned |
 |---|---|---|
-| Bus transport (`xlerobot_bus::servo`) | open, ping, sync read, sync write, single register read/write, torque | load and velocity helpers, EEPROM snapshot/restore |
+| Bus transport (`xlerobot_bus::servo`) | open, ping, sync read, sync write, register read/write, torque, load, velocity, lock, register snapshot/restore | unchanged |
+| Bus owner thread (`xlerobot_bus::owner`) | one per port, ~200 Hz read, intents as slots, wheels in velocity mode with a 500 ms watchdog, Safety per tick | unchanged |
 | Calibration mapping (`xlerobot_bus::calib`) | parse the LeRobot JSON, raw to degrees / percent and back | unchanged |
-| Safety limits (`xlerobot_bus::safety`) | configuration only | applied every tick (Stage 1) |
-| Manual calibration | `check` and `calibrate` in the private `orin/xlerobot_calib` tool | moves to the public `xlerobot_calibrate` repo as `check` and `manual` |
-| Auto calibration | not written | `xlerobot_calibrate auto`, a port of LeRobot PR 4826 |
+| Safety limits (`xlerobot_bus::safety`) | applied every tick by the owner thread | unchanged |
+| Manual calibration | `xlerobot_calibrate check`, `show`, `manual` (public repo, built on the board) | `orin/xlerobot_calib` deleted after the first real run |
+| Auto calibration | `xlerobot_calibrate auto`, a port of LeRobot PR 4826 driven by a plan from the MuJoCo twin | first run on the real arms, after a `--dry-run` |
 
 The code this page describes:
 [`xlerobot_rust/xlerobot_bus`](https://github.com/thingtank-in/xlerobot_rust/tree/main/xlerobot_bus)
@@ -161,8 +162,7 @@ Calibration values on this robot, read on 2026-12-04 (arms only; head and wheels
 ## 4. Manual calibration
 
 This is LeRobot's `lerobot-calibrate` procedure for an SO-101 follower, re-implemented in Rust so the robot
-computer needs no Python. It exists today as `calibrate` in the private `orin/xlerobot_calib` tool and becomes
-`xlerobot_calibrate manual`.
+computer needs no Python. It is `xlerobot_calibrate manual`.
 
 1. Torque off on the six arm motors, `Lock` 0, `Homing_Offset` 0, position limits 0 and 4095.
 2. The operator moves the arm to the middle pose: upper arm vertical, forearm horizontal, wrist straight, gripper
@@ -356,13 +356,15 @@ bus directly and runs with the runtime stopped, because calibration rewrites the
 
 | Command | What it does |
 |---|---|
-| `check` | reads every motor's EEPROM offset, present position and temperature on both buses and compares with the JSON; read-only (exists today) |
-| `manual --port --prefix` | the procedure in section 4 (exists today as `calibrate`) |
+| `check` | reads every motor's EEPROM offset, present position and temperature on both buses and compares with the JSON; read-only |
+| `manual --port --prefix` | the procedure in section 4 |
 | `auto --port --prefix [options]` | the procedure in section 5, with the parameter table as flags, `--dry-run` to print the JSON instead of writing it |
 | `show` | the JSON as a table |
 
-Additions to `xlerobot_bus::servo` that it needs, all small and unit-tested, in one pull request to the producer:
+Additions to `xlerobot_bus::servo` it needed, all small and unit-tested, landed in the producer (commit `105c16c`):
 the register constants missing from the table in section 2 (`Min/Max_Position_Limit`, `Max_Torque_Limit`,
 `P_Coefficient`, `Acceleration`, `Goal_Velocity`, `Lock`, `Present_Load`, `Moving`, `STATUS_OVERLOAD`), signed
 position reads without the wrap, a sync read of `Present_Load`, a single `Goal_Position` write with read-back,
-`set_lock`, and a register snapshot and restore pair for the `_finish` step.
+`set_lock`, and a register snapshot and restore pair for the `_finish` step. The `auto` plans come from a MuJoCo twin
+(`twin/check_plan.py`, MakerMods XLeRobot model) that sweeps each joint in simulation, stops at the first new contact
+and writes `plans/xlerobot_<arm>.toml` with per-joint caps; CI re-runs the twin and fails if a committed plan differs.

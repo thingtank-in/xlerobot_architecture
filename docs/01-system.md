@@ -2,8 +2,8 @@
 
 After reading this you can name every part of the robot and both computers, and say which process runs where.
 
-Status: facts measured 2026-11 on JetPack 6 and re-checked 2026-12-04 on JetPack 7.2.2. Processes marked planned do
-not exist yet.
+Status: facts measured 2026-11 on JetPack 6 and re-checked 2026-12-04 on JetPack 7.2.2. Process status as of
+2026-12-04 evening.
 
 ## The robot
 
@@ -63,10 +63,10 @@ flowchart TB
 
 | Process | Repo | Runs where | Owns the ports | Status |
 |---|---|---|---|---|
-| `xlerobot_runtime` | xlerobot_rust | Orin | yes, while running | loads config and exits (Stage 0) |
+| `xlerobot_runtime` | xlerobot_rust | Orin | yes, while running | both buses at 197 Hz, three cameras, socket API; no policy loop yet |
 | `xlerobot_bench` | xlerobot_rust | Orin | yes, briefly | works |
-| `xlerobot_calibrate` | xlerobot_calibrate | Orin | yes, runtime must be stopped | `check` and manual exist in `orin/`; auto planned |
-| `xlerobot_teleops` | xlerobot_teleops | Orin | no, client of the runtime | planned |
+| `xlerobot_calibrate` | xlerobot_calibrate | Orin | yes, runtime must be stopped | `check`, `show`, `manual`, `auto` built on the board; `auto` not yet run on the arms |
+| `xlerobot_teleops` | xlerobot_teleops | Orin | no, client of the runtime | drives the robot from a browser |
 | training, sim, gate | xlerobot_rl, xlerobot_playground | laptop | no | scaffold |
 
 Only one process may hold a serial port at a time. The runtime, the bench and the calibrator are therefore mutually

@@ -3,7 +3,8 @@
 How the thingtank-in XLeRobot stack fits together: one Rust runtime on the robot, training on a laptop, and a few
 small repos around them. This repo is documentation only. Read it before touching any of the code repos.
 
-Status: written 2026-12-04, while the runtime is a Stage 0 scaffold. Each page says what exists today and what is planned.
+Status: written 2026-12-04 and updated the same day once the runtime served both buses, the cameras and the socket on
+the robot. Each page says what exists today and what is planned.
 
 ## Reading order
 
@@ -63,12 +64,12 @@ Two rules shape everything:
 
 | Repo | What | Visibility | Status (2026-12-04) |
 |---|---|---|---|
-| [xlerobot_rust](https://github.com/thingtank-in/xlerobot_rust) | The runtime: Cargo workspace, 12 crates, config, docs. | public | Stage 0 scaffold, bench and bus layer real |
+| [xlerobot_rust](https://github.com/thingtank-in/xlerobot_rust) | The runtime: Cargo workspace, 13 crates, config, docs. | public | Stage 1 in progress: both buses, three cameras and the socket API run on the robot; policy loop and logging not yet |
 | [xlerobot_rl](https://github.com/thingtank-in/xlerobot_rl) | Training package: robot assets, actuator model, tasks, ONNX export. | public | scaffold, assets and contract writer |
 | [xlerobot_playground](https://github.com/thingtank-in/xlerobot_playground) | Task packages, experiments, hardware add-ons, the ping-pong plan. | public | scaffold |
 | [xlerobot_architecture](https://github.com/thingtank-in/xlerobot_architecture) | This repo. | public | written |
-| xlerobot_calibrate | Check, manual and auto calibration of the arms. | public, planned | exists as a private board tool |
-| xlerobot_teleops | Camera feeds and full control from a browser, served from the robot. | public, planned | design only |
+| [xlerobot_calibrate](https://github.com/thingtank-in/xlerobot_calibrate) | Check, manual and auto calibration of the arms, with a MuJoCo twin that writes the auto plans. | public | `check` and `show` verified on the robot; `auto` written and twin-checked, not yet run on the arms |
+| [xlerobot_teleops](https://github.com/thingtank-in/xlerobot_teleops) | Camera feeds and full control from a browser, served from the robot. | public | drives the robot; demo videos in its README |
 | [orin](https://github.com/thingtank-in/orin) | Board-only tooling and facts for this one Jetson. | private | in use |
 | [.github](https://github.com/thingtank-in/.github) | Org profile. | public | written |
 

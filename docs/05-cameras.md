@@ -2,8 +2,8 @@
 
 After reading this you can open the three cameras by USB path at 30 fps and know who consumes the frames.
 
-Status: facts measured 2026-11 on JetPack 6 and re-checked 2026-12-04 on JetPack 7.2.2. Rust capture is Stage 0 work;
-today frames are grabbed with `v4l2-ctl` for checks.
+Status: facts measured 2026-11 on JetPack 6 and re-checked 2026-12-04 on JetPack 7.2.2. Rust capture exists and runs
+in the runtime; `capture_bench` measured all three cameras at 29.5 fps together.
 
 ## The hardware
 
@@ -43,7 +43,7 @@ dark frame names the covered one. The 2026-12-04 check gave mean brightness 7 fo
 | `xlerobot_rl/src/xlerobot_rl/robot/xlerobot_constants.py` | mirrored for Python tools |
 | `orin/scripts/cameras.sh` | the board's quick frame grab |
 
-## Capture in Rust (planned, `xlerobot_camera`)
+## Capture in Rust (`xlerobot_camera`)
 
 One thread per camera using the `v4l` crate: memory-mapped streaming, two buffers, MJPG, 640x480 (head 640x360), 30 fps. Each frame
 is stamped with a monotonic time on arrival and placed in a last-value cache with its sequence number. The JPEG

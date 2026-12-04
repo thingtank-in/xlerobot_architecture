@@ -41,7 +41,7 @@ The reflash changed no bus numbers. It did renumber the camera USB paths ([05 Ca
 5. Restore the LeRobot calibration JSONs to `~/.cache/huggingface/lerobot/calibration/robots/`. The homing offsets
    also live in motor EEPROM, so the arms still read correctly without the file; the file is needed for the ranges.
 6. Run `xlerobot_bench` on both ports and `orin/scripts/cameras.sh`; compare with the tables above.
-7. Run `xlerobot_calibrate check` (today `orin/xlerobot_calib check`). Every row should match.
+7. Run `xlerobot_calibrate check`. Every row should match.
 
 ## The private `orin` repo
 
