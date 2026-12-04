@@ -11,7 +11,7 @@ Three Innomaker U20CAM USB cameras on one USB 2.0 hub: one head camera between t
 
 | Fact | Value |
 |---|---|
-| Resolution and format | 640x480 MJPG. There is no 320x240 mode; asking for it gave 640x360 (16:9) and a distorted image. |
+| Resolution and format | 640x480 MJPG on the wrists, 640x360 on the head. Three 640x480 streams exceed the USB 2.0 bus: the third camera fails with ENOSPC ("Not enough bandwidth for altsetting 5"). There is no 320x240 mode. |
 | Frame rate | 30 fps. Buffer count 1 halves it to 15 fps; buffer 2 gives 29.6 fps on both wrists at once. |
 | Exposure | auto, with `exposure_dynamic_framerate=0` so the rate does not drop in low light. |
 | Serial number | identical on all three. |
@@ -38,14 +38,14 @@ dark frame names the covered one. The 2026-12-04 check gave mean brightness 7 fo
 
 | Place | Role |
 |---|---|
-| `xlerobot_rust/config/xlerobot.toml` | the runtime's source of truth (`arms.left.camera`, `arms.right.camera`) |
+| `xlerobot_rust/config/xlerobot.toml` | the runtime's source of truth (`[cameras.head]`, `[cameras.left]`, `[cameras.right]`: device, width, height, fps) |
 | `xlerobot_rust/docs/robot/xlerobot.md` | the dated record |
 | `xlerobot_rl/src/xlerobot_rl/robot/xlerobot_constants.py` | mirrored for Python tools |
 | `orin/scripts/cameras.sh` | the board's quick frame grab |
 
 ## Capture in Rust (planned, `xlerobot_camera`)
 
-One thread per camera using the `v4l` crate: memory-mapped streaming, two buffers, MJPG, 640x480, 30 fps. Each frame
+One thread per camera using the `v4l` crate: memory-mapped streaming, two buffers, MJPG, 640x480 (head 640x360), 30 fps. Each frame
 is stamped with a monotonic time on arrival and placed in a last-value cache with its sequence number. The JPEG
 bytes are kept as the camera produced them, so a consumer that only forwards (teleops) never decodes, and a consumer
 that needs pixels (perception) decodes once with turbojpeg.

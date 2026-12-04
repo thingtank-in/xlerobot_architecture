@@ -52,7 +52,7 @@ flowchart LR
         R[xlerobot_runtime<br/>30 Hz loop, safety]
         R --> BL["/dev/ttyACM0<br/>left arm 1-6, head 7-8"]
         R --> BR["/dev/ttyACM1<br/>right arm 1-6, wheels 7-9"]
-        R --> C[3 cameras by USB path<br/>MJPG 640x480 30 fps]
+        R --> C[3 cameras by USB path<br/>MJPG 30 fps, wrists 640x480, head 640x360]
     end
 ```
 

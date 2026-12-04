@@ -87,6 +87,6 @@ cache as a `robot.state` stream and sends intents that go through the same safet
 | 6-motor sync read (position, speed, load) | 1.16 ms | 2026-11, again 2026-12-04 |
 | Sync-read rate on one bus | about 860 Hz | 2026-12-04 |
 | Control loop | 30 Hz | design |
-| Camera | 640x480 MJPG, 30 fps, buffer 2 | 2026-11 |
+| Camera | MJPG 30 fps, buffer 2; wrists 640x480, head 640x360 (USB 2.0 bandwidth) | 2026-12-04 |
 | Balancer delay budget | 0 to 4 frames (0 to 133 ms) | from training |
 | Thermal stop | 65 C (left shoulder tripped at 71 C) | 2026-11 |

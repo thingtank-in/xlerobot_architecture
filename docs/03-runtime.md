@@ -43,7 +43,7 @@ with a short history. The loop reads caches, decides, and hands goals back. Clie
 |---|---|---|---|
 | `xlerobot_robot` | The `Robot` trait: `observe()`, `command()`, `release()`, joint names. Both backends implement it. | no | 1 |
 | `xlerobot_bus` | One owner per port. rustypot transport, register map, LeRobot calibration mapping, `Safety` limits. | mostly | 1 |
-| `xlerobot_camera` | V4L2 capture, 640x480 MJPG, buffer 2, by USB path, timestamped. | mostly | 0 |
+| `xlerobot_camera` | V4L2 capture, MJPG pass-through, buffer 2, by USB path, timestamped, one thread per camera. | yes | 1 |
 | `xlerobot_ipc` (planned) | Socket protocol types, framing, a client. Shared by the runtime and every client. | no | 1 |
 | `ball_perception` | Detector and estimator, port of the Python balancer's. | no | 1 |
 | `ballistic_tracker` | Kalman filter with gravity: detections in, plane crossing out. | yes | 2 |
